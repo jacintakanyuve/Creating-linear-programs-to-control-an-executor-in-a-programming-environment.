@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Информатика, 5 класс — Составление линейных программ для управления исполнителем в среде программирования (10.12.2026)</title>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #2563eb;
+      --primary-dark: #1e3a8a;
+      --primary-light: #dbeafe;
+      --secondary: #0f766e;
+      --secondary-light: #ccfbf1;
+      --purple: #6d28d9;
+      --purple-light: #ede9fe;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --success: #15803d;
+      --success-light: #dcfce7;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.56;
+      font-size: 16px;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .lesson-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 52%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lesson-header h1 {
+      font-size: clamp(20px, 4vw, 27px);
+      line-height: 1.28;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .lesson-subtitle {
+      font-size: 14px;
+      color: #dbeafe;
+    }
+
+    /* Progress bar */
+    .progress-wrapper {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .tab-btn.active small {
+      color: var(--primary);
+    }
+
+    .tab-btn.done {
+      border-color: #93c5fd;
+    }
+
+    /* Stage panels */
+    .stage-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .stage-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      color: var(--text);
+      margin: 14px 0 8px;
+    }
+
+    .card p {
+      margin-bottom: 10px;
+    }
+
+    .card ul, .card ol {
+      padding-left: 22px;
+      margin-bottom: 12px;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 14px;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+
+    .callout {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    .callout-info {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    /* Mind Map */
+    .mindmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .mm-node {
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .mm-node:hover, .mm-node.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .mm-detail-box {
+      background: #f8fafc;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .mm-detail-box h4 {
+      color: var(--primary-dark);
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* SVG & Step Controls */
+    .svg-stage {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    .svg-stage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .step-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-chip {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .step-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Scratch-style blocks */
+    .s-block {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 3px 4px 3px 0;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .b-events { background: #d97706; border-top-left-radius: 16px; border-top-right-radius: 16px; }
+    .b-motion { background: #2563eb; }
+    .b-looks { background: #7c3aed; }
+    .b-paint { background: #0f766e; }
+
+    /* Interactive Robot Painter Simulator */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 700px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #cbd5e1;
+      padding: 8px;
+      border-radius: 12px;
+      aspect-ratio: 1 / 1;
+      max-width: 310px;
+      margin: 0 auto;
+    }
+
+    .grid-cell {
+      background: #ffffff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+      border: 2px solid #e2e8f0;
+      min-height: 62px;
+      transition: background 0.2s ease;
+    }
+
+    .grid-cell.wall {
+      background: #334155;
+      border-color: #1e293b;
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .grid-cell.target {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .grid-cell.painted {
+      background: #86efac;
+      border-color: #15803d;
+    }
+
+    .grid-cell.goal {
+      background: #ede9fe;
+      border-color: #7c3aed;
+    }
+
+    .grid-cell.robot-here {
+      box-shadow: inset 0 0 0 3px #2563eb;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .palette-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      color: #ffffff;
+      background: #2563eb;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #1e3a8a;
+    }
+
+    .palette-btn.paint-btn {
+      background: #0f766e;
+      box-shadow: 0 2px 0 #115e59;
+    }
+
+    .palette-btn:active {
+      transform: translateY(1px);
+    }
+
+    .script-workspace {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 150px;
+      margin: 10px 0;
+    }
+
+    .script-line {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .script-line.head {
+      background: #d97706;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+
+    .script-line.paint-line {
+      background: #0f766e;
+    }
+
+    .script-line.active-exec {
+      outline: 3px solid #f59e0b;
+      transform: scale(1.01);
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Practice Tasks */
+    .seq-pool, .seq-result {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .seq-btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seq-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .seq-selected-item {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      border: 1.5px solid var(--primary);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .calc-field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .calc-field select, .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .feedback-box.err {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Quiz */
+    .quiz-question {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface-alt);
+    }
+
+    .quiz-question h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .option-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .q-explain {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .q-explain.correct {
+      display: block;
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .q-explain.wrong {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Result Certificate */
+    .result-card {
+      display: none;
+      border: 3px solid var(--primary);
+      border-radius: 16px;
+      padding: 22px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      margin-top: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .grade-5 { background: #dcfce7; color: #15803d; border: 2px solid #22c55e; }
+    .grade-4 { background: #dbeafe; color: #1d4ed8; border: 2px solid #3b82f6; }
+    .grade-3 { background: #fef3c7; color: #b45309; border: 2px solid #f59e0b; }
+    .grade-2 { background: #fee2e2; color: #b91c1c; border: 2px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="lesson-header">
+      <div class="meta-badges">
+        <span class="badge">Предмет: Информатика</span>
+        <span class="badge">5 класс</span>
+        <span class="badge">Дата создания: 10.12.2026</span>
+        <span class="badge">Время: 45 минут</span>
+      </div>
+      <h1>Составление линейных программ для управления исполнителем в среде программирования</h1>
+      <p class="lesson-subtitle">Интерактивный модуль: узнай, как устроена линейная программа, посмотри пошаговое выполнение команд, запрограммируй Робота-художника и получи оценку.</p>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-wrapper">
+      <div class="progress-top">
+        <span id="stageLabel">Этап 1 из 4: Что такое исполнитель и линейная программа?</span>
+        <span id="progressPercent">25%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Stage Navigation -->
+    <nav class="nav-tabs" aria-label="Этапы урока">
+      <button class="tab-btn active" data-stage="1" onclick="goToStage(1)">
+        <span>1. Теория и карта</span>
+        <small>Линейная программа (10 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="2" onclick="goToStage(2)">
+        <span>2. Шаг за шагом</span>
+        <small>Как работает код (10 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="3" onclick="goToStage(3)">
+        <span>3. Практикум</span>
+        <small>Симулятор + 2 задачи (15 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="4" onclick="goToStage(4)">
+        <span>4. Самоконтроль</span>
+        <small>Итоговый тест (10 мин)</small>
+      </button>
+    </nav>
+
+    <!-- STAGE 1 -->
+    <section class="stage-panel active" id="stage-1">
+      <div class="card">
+        <h2>1. Что такое линейная программа?</h2>
+        <p><strong>Исполнитель</strong> — это объект (человек, робот, компьютер или спрайт на экране), способный выполнять определённый набор команд — <strong>систему команд исполнителя (СКИ)</strong>.</p>
+        <p><strong>Линейный алгоритм</strong> — это алгоритм, в котором все команды выполняются строго <strong>последовательно, одна за другой</strong> (сверху вниз), ровно по одному разу, без пропусков, выбора и повторений. Когда такой алгоритм записан на понятном компьютеру языке (блоками в Scratch или словами в КуМире), он становится <strong>линейной программой</strong>.</p>
+
+        <!-- SVG Mind Map -->
+        <div class="svg-stage">
+          <svg viewBox="0 0 760 225" width="760" height="225" role="img" aria-label="Схема линейной программы и управления исполнителем">
+            <rect x="200" y="10" width="360" height="48" rx="12" fill="#1e3a8a"/>
+            <text x="380" y="32" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">ЛИНЕЙНАЯ ПРОГРАММА ДЛЯ ИСПОЛНИТЕЛЯ</text>
+            <text x="380" y="49" text-anchor="middle" fill="#dbeafe" font-size="12">команды идут строго одна за другой: шаг 1 &rarr; шаг 2 &rarr; шаг 3</text>
+
+            <line x1="270" y1="58" x2="105" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="345" y1="58" x2="290" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="415" y1="58" x2="475" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="490" y1="58" x2="655" y2="96" stroke="#64748b" stroke-width="2.2"/>
+
+            <rect x="20" y="96" width="170" height="44" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+            <text x="105" y="123" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold">Исполнитель и СКИ</text>
+
+            <rect x="205" y="96" width="170" height="44" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+            <text x="290" y="123" text-anchor="middle" fill="#115e59" font-size="14" font-weight="bold">Среда обитания</text>
+
+            <rect x="390" y="96" width="170" height="44" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="475" y="123" text-anchor="middle" fill="#92400e" font-size="14" font-weight="bold">Линейный порядок</text>
+
+            <rect x="575" y="96" width="165" height="44" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="657" y="123" text-anchor="middle" fill="#14532d" font-size="14" font-weight="bold">Отладка (тест)</text>
+
+            <text x="105" y="164" text-anchor="middle" fill="#334155" font-size="12">• Строгий набор</text>
+            <text x="105" y="182" text-anchor="middle" fill="#334155" font-size="12">понятных команд</text>
+            <text x="105" y="200" text-anchor="middle" fill="#334155" font-size="12">• Формальность</text>
+
+            <text x="290" y="164" text-anchor="middle" fill="#334155" font-size="12">• Сцена (Scratch)</text>
+            <text x="290" y="182" text-anchor="middle" fill="#334155" font-size="12">• Клетчатое поле</text>
+            <text x="290" y="200" text-anchor="middle" fill="#334155" font-size="12">(Робот в КуМир)</text>
+
+            <text x="475" y="164" text-anchor="middle" fill="#334155" font-size="12">• Сверху вниз</text>
+            <text x="475" y="182" text-anchor="middle" fill="#334155" font-size="12">• Каждая команда</text>
+            <text x="475" y="200" text-anchor="middle" fill="#334155" font-size="12">ровно 1 раз</text>
+
+            <text x="657" y="164" text-anchor="middle" fill="#334155" font-size="12">• Пошаговый запуск</text>
+            <text x="657" y="182" text-anchor="middle" fill="#334155" font-size="12">• Поиск и правка</text>
+            <text x="657" y="200" text-anchor="middle" fill="#334155" font-size="12">ошибок (багов)</text>
+          </svg>
+        </div>
+
+        <div class="callout-info">
+          <strong>Интерактивная ментальная карта:</strong> нажимайте на карточки ниже, чтобы подробно разобрать правила составления линейных программ.
+        </div>
+
+        <div class="mindmap-grid" id="mindmapNodes">
+          <button class="mm-node selected" onclick="selectMindNode(0, this)">
+            <span>1. Формальный исполнитель</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(1, this)">
+            <span>2. Свойства линейной программы</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(2, this)">
+            <span>3. Важность порядка команд</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(3, this)">
+            <span>4. Ошибки и отказы исполнителя</span>
+            <span>&#9662;</span>
+          </button>
+        </div>
+
+        <div class="mm-detail-box" id="mmDetailBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Как выглядит линейная программа в разных средах?</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Среда программирования</th>
+                <th>Исполнитель</th>
+                <th>Как записывается линейная программа</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Scratch (блочная среда)</strong></td>
+                <td>Спрайт (Кот, Робот, Машина)</td>
+                <td>Разноцветные блоки стыкуются вертикально друг под другом под шапкой <code>Когда флажок нажат</code></td>
+              </tr>
+              <tr>
+                <td><strong>КуМир (текстовая учебная среда)</strong></td>
+                <td>Робот, Черепаха, Чертёжник</td>
+                <td>Команды пишутся строками между словами <code>нач</code> (начало) и <code>кон</code> (конец)</td>
+              </tr>
+              <tr>
+                <td><strong>Блок-схема (графическая запись)</strong></td>
+                <td>Любой исполнитель</td>
+                <td>Прямоугольники команд соединяются стрелками сверху вниз от блока <code>Начало</code> до блока <code>Конец</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span></span>
+        <button class="btn btn-primary" onclick="goToStage(2)">Перейти к этапу 2: Пошаговое выполнение программы &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section class="stage-panel" id="stage-2">
+      <div class="card">
+        <h2>1. Пошаговая демонстрация: как исполнитель читает линейную программу</h2>
+        <p>Посмотрите на линейную программу, которая учит спрайта Кота подбежать к домику, поздороваться и подпрыгнуть. Нажимайте кнопки шагов ниже, чтобы увидеть, что происходит на каждом шаге:</p>
+
+        <div class="step-controls" id="demoButtons">
+          <button class="step-chip active" onclick="setDemoStep(0, this)">Старт (до запуска)</button>
+          <button class="step-chip" onclick="setDemoStep(1, this)">Шаг 1: Идти 100 шагов</button>
+          <button class="step-chip" onclick="setDemoStep(2, this)">Шаг 2: Сказать «Привет!»</button>
+          <button class="step-chip" onclick="setDemoStep(3, this)">Шаг 3: Подпрыгнуть вверх</button>
+          <button class="step-chip" onclick="setDemoStep(4, this)">Шаг 4: Конец программы</button>
+        </div>
+
+        <div class="svg-stage" id="demoSvgBox"></div>
+        <div class="callout-info" id="demoDescBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Пять золотых правил составления линейной программы</h2>
+        <ol>
+          <li><strong>Проверь начальное состояние:</strong> где стоит исполнитель и куда он смотрит (направо, вверх, в центре сцены)?</li>
+          <li><strong>Используй только команды из СКИ:</strong> если Робот не знает команду «перепрыгни стену», программа остановится с ошибкой.</li>
+          <li><strong>Следи за порядком действий:</strong> сначала нужно шагнуть на клетку, и только потом её закрасить (если перепутать, закрасится не та клетка!).</li>
+          <li><strong>Не забывай про запуск:</strong> в Scratch сверху всегда стоит блок-шапка (например, <code>Когда флажок нажат</code>).</li>
+          <li><strong>Проверяй программу на практике (отладка):</strong> после написания запусти её и проверь, точно ли исполнитель дошёл до цели.</li>
+        </ol>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(1)">&larr; Назад к теории</button>
+        <button class="btn btn-primary" onclick="goToStage(3)">Перейти к этапу 3: Симулятор и тренажёры &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section class="stage-panel" id="stage-3">
+      <!-- Practice 1: Interactive Robot Painter Linear Program Simulator -->
+      <div class="card">
+        <h2>Тренажёр 1. Составь линейную программу «Робот-художник»</h2>
+        <p><strong>Задача:</strong> проведи Робота (<strong>&#129302;</strong>) из левого нижнего угла к финишному флажку (<strong>&#127937;</strong>), <strong>закрасив по пути обе жёлтые звёздочки (&#11088;)</strong> и не врезавшись в тёмные стены (<strong>Стена</strong>). Собери команды по порядку и нажми <strong>«Запустить программу»</strong>!</p>
+
+        <div class="sim-layout">
+          <div>
+            <h3 style="margin-top: 0;">Игровое поле исполнителя (4 &times; 4):</h3>
+            <div class="grid-board" id="gridBoard"></div>
+            <p id="simStatusLine" style="text-align: center; font-size: 13px; font-weight: 700; color: #1e3a8a; margin-top: 8px;"></p>
+          </div>
+
+          <div>
+            <h3 style="margin-top: 0;">Система команд исполнителя (СКИ):</h3>
+            <div class="palette-row">
+              <button class="palette-btn" onclick="addCmd('up')">Вверх &uarr;</button>
+              <button class="palette-btn" onclick="addCmd('right')">Вправо &rarr;</button>
+              <button class="palette-btn" onclick="addCmd('down')">Вниз &darr;</button>
+              <button class="palette-btn" onclick="addCmd('left')">Влево &larr;</button>
+              <button class="palette-btn paint-btn" onclick="addCmd('paint')">&#127912; Закрасить</button>
+            </div>
+
+            <h3>Твоя линейная программа:</h3>
+            <div class="script-workspace" id="scriptWorkspace"></div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-success" onclick="runRobotProgram()">&#9654; Запустить программу</button>
+              <button class="btn btn-secondary" onclick="popCmd()">Удалить шаг</button>
+              <button class="btn btn-secondary" onclick="resetRobotSim()">Сбросить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="simFeedback"></div>
+      </div>
+
+      <!-- Practice 2: Sequence of Creating a Program -->
+      <div class="card">
+        <h2>Тренажёр 2. Порядок работы программиста над линейной программой</h2>
+        <p>Нажимайте на этапы в правильной последовательности — от чтения условия задачи до готового результата:</p>
+        <div class="seq-pool" id="seqPool"></div>
+        <h3>Выбранный порядок:</h3>
+        <div class="seq-result" id="seqResult">
+          <p style="color: #64748b; font-size: 14px;">Пока не выбрано ни одного шага. Нажмите на первый этап выше.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+          <button class="btn btn-primary" onclick="checkSeqTask()">Проверить порядок</button>
+          <button class="btn btn-secondary" onclick="resetSeqTask()">Сбросить</button>
+        </div>
+        <div class="feedback-box" id="seqFeedback"></div>
+      </div>
+
+      <!-- Practice 3: Tracing Linear Programs -->
+      <div class="card">
+        <h2>Тренажёр 3. Выполни линейную программу в уме (трассировка)</h2>
+        <p>У исполнителя <strong>Вычислитель</strong> есть всего две команды: <strong>Команда 1 — «прибавь 2»</strong> и <strong>Команда 2 — «умножь на 3»</strong>. У исполнителя <strong>Спрайт</strong> есть команды изменения координаты <code>X</code>. Вычисли итоговый результат для трёх линейных программ:</p>
+
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="tr1">1) Вычислитель: число 3, программа <code>121</code> (+2, &times;3, +2):</label>
+            <input type="text" id="tr1" class="text-input" placeholder="Введите число">
+          </div>
+          <div class="calc-field">
+            <label for="tr2">2) Вычислитель: число 2, программа <code>212</code> (&times;3, +2, &times;3):</label>
+            <input type="text" id="tr2" class="text-input" placeholder="Введите число">
+          </div>
+          <div class="calc-field">
+            <label for="tr3">3) Спрайт: <code>Перейти в X: 10</code> &rarr; <code>Изменить X на 25</code> &rarr; <code>Изменить X на -5</code>. Чему равен X?</label>
+            <input type="text" id="tr3" class="text-input" placeholder="Введите число">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="checkTraceTask()">Проверить вычисления</button>
+        <div class="feedback-box" id="traceFeedback"></div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(2)">&larr; Назад к демонстрации</button>
+        <button class="btn btn-primary" onclick="goToStage(4)">Перейти к этапу 4: Итоговый тест &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section class="stage-panel" id="stage-4">
+      <div class="card">
+        <h2>Итоговый самоконтроль по теме урока</h2>
+        <p>Ответьте на 7 вопросов, чтобы проверить знания о линейных программах и исполнителях и получить оценку.</p>
+
+        <div class="calc-grid" style="margin-bottom: 16px;">
+          <div class="calc-field">
+            <label for="studentName">Фамилия и имя ученика (по желанию):</label>
+            <input type="text" id="studentName" class="text-input" placeholder="Например: Павлова Полина">
+          </div>
+          <div class="calc-field">
+            <label for="studentClass">Класс:</label>
+            <input type="text" id="studentClass" class="text-input" value="5 класс">
+          </div>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+          <button class="btn btn-success" onclick="gradeQuiz()">Завершить тест и получить оценку</button>
+          <button class="btn btn-secondary" onclick="resetQuiz()">Очистить ответы</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="result-card" id="resultCard">
+          <h2>Результат прохождения урока</h2>
+          <p><strong>Предмет:</strong> Информатика &bull; <span id="resClass">5 класс</span></p>
+          <p><strong>Тема урока:</strong> Составление линейных программ для управления исполнителем в среде программирования</p>
+          <p><strong>Дата создания урока:</strong> 10.12.2026</p>
+          <p id="resStudentRow" style="display: none;"><strong>Ученик:</strong> <span id="resStudentName"></span></p>
+          <hr style="border: none; border-top: 1px solid #cbd5e1; margin: 12px 0;">
+          <p><strong>Выполнение практикума:</strong> <span id="resPracticeStatus">0 из 3 тренажёров</span></p>
+          <p><strong>Результат итогового теста:</strong> <span id="resScoreText">0 из 7 (0%)</span></p>
+          <div id="resGradeBadge" class="grade-badge grade-5">Оценка: 5 (Отлично)</div>
+          <p style="font-size: 14px; color: #475569; margin-top: 8px;">Совет: сделайте скриншот этого окна и отправьте преподавателю для выставления оценки в журнал.</p>
+          <div style="margin-top: 14px;">
+            <button class="btn btn-primary" onclick="resetQuiz()">Пройти тест заново</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(3)">&larr; Назад к практикуму</button>
+        <span></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Stage Navigation
+    const stageTitles = {
+      1: "Этап 1 из 4: Что такое исполнитель и линейная программа?",
+      2: "Этап 2 из 4: Пошаговое выполнение линейной программы и 5 правил",
+      3: "Этап 3 из 4: Интерактивный практикум и симулятор Робота",
+      4: "Этап 4 из 4: Итоговый самоконтроль и оценка"
+    };
+
+    function goToStage(num) {
+      document.querySelectorAll('.stage-panel').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      document.getElementById('stage-' + num).classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        var s = Number(btn.getAttribute('data-stage'));
+        btn.classList.toggle('active', s === num);
+        if (s < num) btn.classList.add('done');
+      });
+
+      document.getElementById('stageLabel').textContent = stageTitles[num];
+      document.getElementById('progressPercent').textContent = (num * 25) + '%';
+      document.getElementById('progressFill').style.width = (num * 25) + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Stage 1: Mind Map Data
+    const mindNodesData = [
+      {
+        title: "1. Формальный исполнитель (компьютер не додумывает!)",
+        body: "<p>Компьютерный исполнитель (Робот, Черепаха, Спрайт) — <strong>формальный</strong>: он всегда точно и одинаково выполняет одну и ту же команду, не понимая смысла задачи. Он знает только команды из своей <strong>СКИ</strong> (системы команд исполнителя).</p>"
+      },
+      {
+        title: "2. Главные свойства линейной программы",
+        body: "<ul><li>Все команды выполняются <strong>строго по очереди</strong> — от первой строки до последней.</li><li>Каждая команда выполняется <strong>ровно один раз</strong> (нет циклов и нет выбора «если — то»).</li><li>Программа всегда имеет чёткое начало (запуск) и завершение.</li></ul>"
+      },
+      {
+        title: "3. Почему порядок команд критически важен?",
+        body: "<p>В линейной программе <strong>нельзя просто поменять команды местами</strong>! Например, если сначала выполнить <code>×3</code>, а потом <code>+2</code> для числа 4, получится <code>14</code>; а если сначала <code>+2</code>, а потом <code>×3</code> — получится уже <code>18</code>!</p>"
+      },
+      {
+        title: "4. Ошибки в программе и отладка",
+        body: "<ul><li><strong>Синтаксическая ошибка:</strong> команда написана неверно (не из СКИ исполнителя).</li><li><strong>Отказ исполнителя:</strong> команда понятна, но её нельзя выполнить в данной обстановке (например, Робот пытается пройти сквозь стену).</li><li><strong>Отладка</strong> — поиск и исправление таких ошибок с помощью пошагового запуска.</li></ul>"
+      }
+    ];
+
+    function selectMindNode(index, btnEl) {
+      document.querySelectorAll('#mindmapNodes .mm-node').forEach(function(b) {
+        b.classList.remove('selected');
+      });
+      if (btnEl) btnEl.classList.add('selected');
+      var item = mindNodesData[index];
+      document.getElementById('mmDetailBox').innerHTML = "<h4>" + item.title + "</h4>" + item.body;
+    }
+
+    // Stage 2: Step-by-step Linear Program Demo
+    const demoSteps = [
+      {
+        desc: "<strong>Старт (до нажатия флажка):</strong> Спрайт стоит слева в точке <code>X = 0</code>. Вся линейная программа из 3 блоков готова к запуску, ни одна команда ещё не выполнилась.",
+        x: 90, y: 125, say: false, activeIdx: -1
+      },
+      {
+        desc: "<strong>Шаг 1 выполняется:</strong> <code>Идти 100 шагов</code>. Спрайт перемещается по прямой вправо ближе к домику (<code>X = 100</code>). Следующие команды ждут своей очереди.",
+        x: 210, y: 125, say: false, activeIdx: 0
+      },
+      {
+        desc: "<strong>Шаг 2 выполняется:</strong> <code>Сказать «Привет!» 2 сек</code>. Над спрайтом появляется облачко с приветствием. Первая команда уже позади!",
+        x: 210, y: 125, say: true, activeIdx: 1
+      },
+      {
+        desc: "<strong>Шаг 3 выполняется:</strong> <code>Изменить Y на +45</code>. Спрайт весело подпрыгивает вверх! Все три команды сработали строго по порядку.",
+        x: 210, y: 80, say: false, activeIdx: 2
+      },
+      {
+        desc: "<strong>Конец программы:</strong> после выполнения последнего блока линейная программа автоматически завершает работу, а спрайт остаётся в новом положении.",
+        x: 210, y: 80, say: false, activeIdx: 3
+      }
+    ];
+
+    function setDemoStep(idx, btnEl) {
+      document.querySelectorAll('#demoButtons .step-chip').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      if (btnEl) btnEl.classList.add('active');
+      var st = demoSteps[idx];
+
+      function blk(i, y, fill, txt) {
+        var isAct = (i === st.activeIdx);
+        var stroke = isAct ? '#f59e0b' : 'none';
+        var sw = isAct ? 4 : 0;
+        var arrow = isAct ? '<text x="415" y="' + (y + 20) + '" fill="#d97706" font-size="16" font-weight="bold">&rArr;</text>' : '';
+        return arrow +
+          '<rect x="440" y="' + y + '" width="225" height="30" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>' +
+          '<text x="552" y="' + (y + 20) + '" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">' + txt + '</text>';
+      }
+
+      var speech = st.say
+        ? '<rect x="' + (st.x + 18) + '" y="' + (st.y - 54) + '" width="86" height="28" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/><text x="' + (st.x + 61) + '" y="' + (st.y - 36) + '" text-anchor="middle" fill="#4c1d95" font-size="12" font-weight="bold">Привет!</text>'
+        : '';
+
+      document.getElementById('demoSvgBox').innerHTML =
+        '<svg viewBox="0 0 690 190" width="690" height="190" role="img" aria-label="Пошаговое выполнение линейной программы">' +
+          // Stage area (left)
+          '<rect x="14" y="14" width="370" height="162" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>' +
+          '<rect x="16" y="148" width="366" height="26" rx="4" fill="#86efac"/>' +
+          // Little house
+          '<rect x="295" y="96" width="64" height="54" fill="#fde68a" stroke="#b45309" stroke-width="2"/>' +
+          '<polygon points="288,96 327,64 366,96" fill="#dc2626"/>' +
+          '<rect x="317" y="118" width="20" height="32" fill="#92400e"/>' +
+          // Sprite
+          '<circle cx="' + st.x + '" cy="' + st.y + '" r="22" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>' +
+          '<circle cx="' + (st.x - 7) + '" cy="' + (st.y - 5) + '" r="3" fill="#ffffff"/>' +
+          '<circle cx="' + (st.x + 7) + '" cy="' + (st.y - 5) + '" r="3" fill="#ffffff"/>' +
+          '<path d="M ' + (st.x - 7) + ' ' + (st.y + 6) + ' Q ' + st.x + ' ' + (st.y + 13) + ' ' + (st.x + 7) + ' ' + (st.y + 6) + '" fill="none" stroke="#ffffff" stroke-width="2"/>' +
+          speech +
+          // Program area (right)
+          '<rect x="440" y="16" width="225" height="30" rx="14" fill="#d97706"/>' +
+          '<text x="552" y="36" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">&#9873; Когда флажок нажат</text>' +
+          blk(0, 52, '#2563eb', '1. Идти 100 шагов') +
+          blk(1, 88, '#7c3aed', '2. Сказать «Привет!» 2 сек') +
+          blk(2, 124, '#0f766e', '3. Изменить Y на +45') +
+          (st.activeIdx === 3 ? '<text x="552" y="174" text-anchor="middle" fill="#15803d" font-size="13" font-weight="bold">&#10004; Программа завершена!</text>' : '') +
+        '</svg>';
+
+      document.getElementById('demoDescBox').innerHTML = st.desc;
+    }
+
+    // Stage 3 — Practice 1: Robot Painter Simulator (4x4 Grid)
+    const simWalls = ["1,3", "1,2", "2,0"];
+    const simTargets = ["0,1", "2,1"];
+    const simGoal = { col: 3, row: 1 };
+    let robotPos = { col: 0, row: 3 };
+    let paintedCells = {};
+    let robotCmds = [];
+    let activeStepIdx = -1;
+    let simRunning = false;
+    let practiceSolved = [false, false, false];
+
+    const cmdNames = {
+      up: "Вверх ↑",
+      right: "Вправо →",
+      down: "Вниз ↓",
+      left: "Влево ←",
+      paint: "Закрасить клетку"
+    };
+
+    function renderGrid() {
+      var board = document.getElementById('gridBoard');
+      var html = "";
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 4; c++) {
+          var key = c + "," + r;
+          var isWall = (simWalls.indexOf(key) !== -1);
+          var isTarget = (simTargets.indexOf(key) !== -1);
+          var isPainted = !!paintedCells[key];
+          var isGoal = (c === simGoal.col && r === simGoal.row);
+          var isRobot = (c === robotPos.col && r === robotPos.row);
+
+          var cls = "grid-cell";
+          var content = "";
+          if (isWall) {
+            cls += " wall";
+            content = "Стена";
+          } else {
+            if (isPainted) cls += " painted";
+            else if (isTarget) cls += " target";
+            else if (isGoal) cls += " goal";
+            if (isRobot) cls += " robot-here";
+
+            if (isRobot && isGoal) content = "&#129302;&#127937;";
+            else if (isRobot) content = "&#129302;";
+            else if (isGoal) content = "&#127937;";
+            else if (isPainted && isTarget) content = "&#10004;";
+            else if (isTarget) content = "&#11088;";
+            else if (isPainted) content = "&#9632;";
+          }
+          html += '<div class="' + cls + '">' + content + '</div>';
+        }
+      }
+      board.innerHTML = html;
+
+      var paintedTargets = simTargets.filter(function(k) { return !!paintedCells[k]; }).length;
+      document.getElementById('simStatusLine').textContent =
+        "Закрашено звёздочек: " + paintedTargets + " из " + simTargets.length + " | Команд в программе: " + robotCmds.length + "/12";
+    }
+
+    function renderScript() {
+      var ws = document.getElementById('scriptWorkspace');
+      var html = '<div class="script-line head"><span>&#9654; Начало линейной программы</span></div>';
+      if (robotCmds.length === 0) {
+        html += '<p style="color:#64748b; font-size:13px; margin-top:8px;">Нажимайте на кнопки команд выше, чтобы добавить шаги (подсказка: нужно 7 команд).</p>';
+      } else {
+        html += robotCmds.map(function(cmd, i) {
+          var cls = "script-line" + (cmd === "paint" ? " paint-line" : "") + (i === activeStepIdx ? " active-exec" : "");
+          return '<div class="' + cls + '"><span>' + (i + 1) + '. ' + cmdNames[cmd] + '</span></div>';
+        }).join('');
+      }
+      ws.innerHTML = html;
+    }
+
+    function addCmd(cmd) {
+      if (simRunning || robotCmds.length >= 12) return;
+      robotCmds.push(cmd);
+      renderScript();
+      renderGrid();
+    }
+
+    function popCmd() {
+      if (simRunning) return;
+      robotCmds.pop();
+      renderScript();
+      renderGrid();
+    }
+
+    function resetRobotSim() {
+      simRunning = false;
+      robotPos = { col: 0, row: 3 };
+      paintedCells = {};
+      robotCmds = [];
+      activeStepIdx = -1;
+      document.getElementById('simFeedback').className = "feedback-box";
+      renderGrid();
+      renderScript();
+    }
+
+    function runRobotProgram() {
+      if (simRunning) return;
+      var fb = document.getElementById('simFeedback');
+      if (robotCmds.length === 0) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Сначала добавьте команды в линейную программу!";
+        return;
+      }
+
+      simRunning = true;
+      robotPos = { col: 0, row: 3 };
+      paintedCells = {};
+      activeStepIdx = -1;
+      fb.className = "feedback-box";
+      renderGrid();
+      renderScript();
+
+      var step = 0;
+      var timer = setInterval(function() {
+        if (step >= robotCmds.length) {
+          clearInterval(timer);
+          simRunning = false;
+          activeStepIdx = -1;
+          renderScript();
+          var allPainted = simTargets.every(function(k) { return !!paintedCells[k]; });
+          var atGoal = (robotPos.col === simGoal.col && robotPos.row === simGoal.row);
+
+          if (allPainted && atGoal) {
+            fb.className = "feedback-box ok";
+            fb.textContent = "Превосходно! Линейная программа из " + robotCmds.length + " команд сработала без ошибок: обе звёздочки закрашены, Робот на финише!";
+            practiceSolved[0] = true;
+          } else if (!allPainted && atGoal) {
+            fb.className = "feedback-box err";
+            fb.textContent = "Робот дошёл до финиша, но забыл закрасить одну или обе жёлтые звёздочки (команда «Закрасить»)!";
+          } else {
+            fb.className = "feedback-box err";
+            fb.textContent = "Программа закончилась, но Робот ещё не дошёл до финишного флажка. Добавьте или исправьте команды!";
+          }
+          return;
+        }
+
+        activeStepIdx = step;
+        var cmd = robotCmds[step];
+        var nc = robotPos.col;
+        var nr = robotPos.row;
+        if (cmd === "up") nr--;
+        else if (cmd === "down") nr++;
+        else if (cmd === "left") nc--;
+        else if (cmd === "right") nc++;
+        else if (cmd === "paint") {
+          paintedCells[robotPos.col + "," + robotPos.row] = true;
+        }
+
+        if (nc < 0 || nc > 3 || nr < 0 || nr > 3) {
+          clearInterval(timer);
+          simRunning = false;
+          renderScript();
+          fb.className = "feedback-box err";
+          fb.textContent = "Отказ исполнителя на шаге " + (step + 1) + ": Робот вышел за границу поля!";
+          return;
+        }
+        if (simWalls.indexOf(nc + "," + nr) !== -1) {
+          clearInterval(timer);
+          simRunning = false;
+          renderScript();
+          fb.className = "feedback-box err";
+          fb.textContent = "Отказ исполнителя на шаге " + (step + 1) + ": столкновение со стеной!";
+          return;
+        }
+
+        robotPos.col = nc;
+        robotPos.row = nr;
+        renderGrid();
+        renderScript();
+        step++;
+      }, 360);
+    }
+
+    // Stage 3 — Practice 2: Programming Sequence
+    const seqStepsCorrect = [
+      "1. Понять задачу, проверить стартовую позицию и систему команд исполнителя (СКИ)",
+      "2. Продумать порядок шагов алгоритма на бумаге или в уме",
+      "3. Собрать (записать) команды линейной программы сверху вниз в среде программирования",
+      "4. Запустить программу и проследить за работой исполнителя",
+      "5. Проверить результат и при необходимости выполнить отладку (исправить ошибки)"
+    ];
+    const seqShuffled = [
+      seqStepsCorrect[2],
+      seqStepsCorrect[0],
+      seqStepsCorrect[4],
+      seqStepsCorrect[1],
+      seqStepsCorrect[3]
+    ];
+    let selectedSeq = [];
+
+    function renderSeqTask() {
+      var pool = document.getElementById('seqPool');
+      pool.innerHTML = seqShuffled.map(function(text, idx) {
+        var cleanText = text.replace(/^\d+\.\s*/, '');
+        var already = (selectedSeq.indexOf(text) !== -1);
+        return '<button class="seq-btn" ' + (already ? 'disabled' : '') + ' onclick="chooseSeqStep(' + idx + ')">' + cleanText + '</button>';
+      }).join('');
+
+      var res = document.getElementById('seqResult');
+      if (selectedSeq.length === 0) {
+        res.innerHTML = '<p style="color: #64748b; font-size: 14px;">Пока не выбрано ни одного шага. Нажмите на первый этап выше.</p>';
+      } else {
+        res.innerHTML = selectedSeq.map(function(text, i) {
+          var cleanText = text.replace(/^\d+\.\s*/, '');
+          return '<div class="seq-selected-item">Этап ' + (i + 1) + ': ' + cleanText + '</div>';
+        }).join('');
+      }
+    }
+
+    function chooseSeqStep(shuffledIdx) {
+      var item = seqShuffled[shuffledIdx];
+      if (selectedSeq.indexOf(item) === -1) {
+        selectedSeq.push(item);
+        renderSeqTask();
+      }
+    }
+
+    function resetSeqTask() {
+      selectedSeq = [];
+      document.getElementById('seqFeedback').className = "feedback-box";
+      renderSeqTask();
+    }
+
+    function checkSeqTask() {
+      var fb = document.getElementById('seqFeedback');
+      if (selectedSeq.length < seqStepsCorrect.length) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Выберите все 5 этапов создания программы по порядку.";
+        return;
+      }
+      var isOk = selectedSeq.every(function(val, i) { return val === seqStepsCorrect[i]; });
+      if (isOk) {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Отлично! Последовательность работы программиста выстроена безупречно.";
+        practiceSolved[1] = true;
+      } else {
+        fb.className = "feedback-box err";
+        fb.textContent = "Порядок пока неточный. Начните с изучения задачи и СКИ, затем план, запись программы, запуск и финальная проверка/отладка.";
+      }
+    }
+
+    // Stage 3 — Practice 3: Tracing Linear Programs
+    function checkTraceTask() {
+      var v1 = document.getElementById('tr1').value.trim();
+      var v2 = document.getElementById('tr2').value.trim();
+      var v3 = document.getElementById('tr3').value.trim();
+      var fb = document.getElementById('traceFeedback');
+
+      if (!v1 || !v2 || !v3) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Заполните ответы для всех трёх программ.";
+        return;
+      }
+
+      var ok1 = (v1 === "17");
+      var ok2 = (v2 === "24");
+      var ok3 = (v3 === "30");
+
+      if (ok1 && ok2 && ok3) {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Безупречно! 1) 3 → +2=5 → ×3=15 → +2=17; 2) 2 → ×3=6 → +2=8 → ×3=24; 3) 10 + 25 − 5 = 30.";
+        practiceSolved[2] = true;
+      } else {
+        var hints = [];
+        if (!ok1) hints.push("1) 3 + 2 = 5; 5 × 3 = 15; 15 + 2 = 17");
+        if (!ok2) hints.push("2) 2 × 3 = 6; 6 + 2 = 8; 8 × 3 = 24");
+        if (!ok3) hints.push("3) 10 + 25 − 5 = 30");
+        fb.className = "feedback-box err";
+        fb.textContent = "Есть неточности. Разбор: " + hints.join("; ") + ".";
+      }
+    }
+
+    // Stage 4: Quiz Data (7 questions, 5th grade)
+    const quizData = [
+      {
+        type: "single",
+        q: "1. Какой алгоритм (и составленная по нему программа) называется ЛИНЕЙНЫМ?",
+        options: [
+          "В котором команды выполняются в случайном порядке",
+          "В котором все команды выполняются строго последовательно, одна за другой, по одному разу",
+          "В котором одна и та же команда повторяется бесконечно много раз",
+          "Который состоит только из одной команды"
+        ],
+        answer: 1,
+        explain: "В линейной программе команды идут строго последовательно сверху вниз без повторений и ветвлений."
+      },
+      {
+        type: "single",
+        q: "2. Как называется полный набор команд, которые понимает и умеет выполнять данный исполнитель?",
+        options: [
+          "Рабочий стол",
+          "Система команд исполнителя (СКИ)",
+          "Текстовый редактор",
+          "Графический файл"
+        ],
+        answer: 1,
+        explain: "СКИ (система команд исполнителя) — перечень всех допустимых команд, доступных исполнителю."
+      },
+      {
+        type: "single",
+        q: "3. Как называется процесс поиска и исправления ошибок в составленной программе?",
+        options: [
+          "Сохранение",
+          "Отладка программы",
+          "Рисование костюма",
+          "Перезагрузка"
+        ],
+        answer: 1,
+        explain: "Отладка — проверка работы программы на примерах, поиск и устранение ошибок (багов)."
+      },
+      {
+        type: "multi",
+        q: "4. Выберите ДВА верных утверждения о линейных программах для управления исполнителем:",
+        options: [
+          "Перестановка команд в линейной программе может полностью изменить результат её работы",
+          "Если дать исполнителю команду, которой нет в его СКИ, программа выдаст ошибку",
+          "Линейная программа всегда содержит цикл «Повторить 10 раз»",
+          "Компьютерный исполнитель сам догадывается, что хотел программист, даже если в программе ошибка"
+        ],
+        answers: [0, 1],
+        explain: "Исполнитель действует формально (только по СКИ), а порядок выполнения команд в линейной программе напрямую влияет на результат."
+      },
+      {
+        type: "single",
+        q: "5. Робот стоит на клетке, а справа от него — стена. Что произойдёт, если в программе встретится команда «Вправо»?",
+        options: [
+          "Робот сам перепрыгнет через стену",
+          "Произойдёт отказ исполнителя (аварийная остановка программы)",
+          "Стена исчезнет с экрана",
+          "Робот сам повернёт влево"
+        ],
+        answer: 1,
+        explain: "Попытка пройти сквозь стену приводит к отказу исполнителя — программа прерывается с сообщением об ошибке."
+      },
+      {
+        type: "number",
+        q: "6. У исполнителя Вычислитель две команды: «1» — прибавь 3; «2» — умножь на 2. Какое число получится из числа 4 после выполнения линейной программы 121? (Введите только число)",
+        validAnswers: ["17"],
+        explain: "Выполняем шаги строго по очереди: 4 → (+3) = 7 → (×2) = 14 → (+3) = 17."
+      },
+      {
+        type: "single",
+        q: "7. Какой из следующих бытовых алгоритмов является примером ЛИНЕЙНОГО алгоритма?",
+        options: [
+          "Если на улице идёт дождь — возьми зонт, иначе — надень кепку",
+          "Прыгай через скакалку, пока не устанешь",
+          "Достань тетрадь, открой нужную страницу, запиши дату, реши пример",
+          "Повторяй стихотворение, пока не запомнишь его наизусть"
+        ],
+        answer: 2,
+        explain: "Все действия с тетрадью выполняются строго по порядку, без условий («если») и повторений («пока»)."
+      }
+    ];
+
+    function renderQuiz() {
+      var container = document.getElementById('quizContainer');
+      container.innerHTML = quizData.map(function(item, idx) {
+        var inputsHtml = "";
+        if (item.type === "single") {
+          inputsHtml = item.options.map(function(opt, oIdx) {
+            return '<label class="option-label">' +
+              '<input type="radio" name="q_' + idx + '" value="' + oIdx + '">' +
+              '<span>' + opt + '</span>' +
+            '</label>';
+          }).join('');
+        } else if (item.type === "multi") {
+          inputsHtml = item.options.map(function(opt, oIdx) {
+            return '<label class="option-label">' +
+              '<input type="checkbox" name="q_' + idx + '" value="' + oIdx + '">' +
+              '<span>' + opt + '</span>' +
+            '</label>';
+          }).join('');
+        } else if (item.type === "number") {
+          inputsHtml = '<input type="text" id="q_num_' + idx + '" class="text-input" placeholder="Введите число (например: 17)">';
+        }
+        return '<div class="quiz-question" id="q_block_' + idx + '">' +
+          '<h4>' + item.q + '</h4>' +
+          inputsHtml +
+          '<div class="q-explain" id="q_exp_' + idx + '"></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+
+      quizData.forEach(function(item, idx) {
+        var expEl = document.getElementById('q_exp_' + idx);
+        var isCorrect = false;
+
+        if (item.type === "single") {
+          var checked = document.querySelector('input[name="q_' + idx + '"]:checked');
+          if (checked && Number(checked.value) === item.answer) {
+            isCorrect = true;
+          }
+        } else if (item.type === "multi") {
+          var checkedNodes = Array.prototype.slice.call(document.querySelectorAll('input[name="q_' + idx + '"]:checked'));
+          var vals = checkedNodes.map(function(n) { return Number(n.value); }).sort(function(a, b) { return a - b; });
+          var expected = item.answers.slice().sort(function(a, b) { return a - b; });
+          if (vals.length === expected.length && vals.every(function(v, i) { return v === expected[i]; })) {
+            isCorrect = true;
+          }
+        } else if (item.type === "number") {
+          var raw = (document.getElementById('q_num_' + idx).value || "").trim().toLowerCase();
+          if (item.validAnswers.indexOf(raw) !== -1) {
+            isCorrect = true;
+          }
+        }
+
+        if (isCorrect) {
+          score++;
+          expEl.className = "q-explain correct";
+          expEl.innerHTML = "<strong>Верно!</strong> " + item.explain;
+        } else {
+          expEl.className = "q-explain wrong";
+          expEl.innerHTML = "<strong>Ошибка.</strong> " + item.explain;
+        }
+      });
+
+      var total = quizData.length;
+      var pct = Math.round((score / total) * 100);
+      var gradeText = "";
+      var gradeClass = "";
+
+      if (pct >= 85) {
+        gradeText = "Оценка: 5 (Отлично)";
+        gradeClass = "grade-5";
+      } else if (pct >= 70) {
+        gradeText = "Оценка: 4 (Хорошо)";
+        gradeClass = "grade-4";
+      } else if (pct >= 50) {
+        gradeText = "Оценка: 3 (Удовлетворительно)";
+        gradeClass = "grade-3";
+      } else {
+        gradeText = "Оценка: 2 (Нужно повторить материал)";
+        gradeClass = "grade-2";
+      }
+
+      var sName = document.getElementById('studentName').value.trim();
+      var sClass = document.getElementById('studentClass').value.trim() || "5 класс";
+      var practiceCount = practiceSolved.filter(Boolean).length;
+
+      document.getElementById('resClass').textContent = sClass;
+      if (sName) {
+        document.getElementById('resStudentName').textContent = sName;
+        document.getElementById('resStudentRow').style.display = "block";
+      } else {
+        document.getElementById('resStudentRow').style.display = "none";
+      }
+
+      document.getElementById('resPracticeStatus').textContent = practiceCount + " из 3 тренажёров выполнено";
+      document.getElementById('resScoreText').textContent = score + " из " + total + " баллов (" + pct + "%)";
+
+      var badge = document.getElementById('resGradeBadge');
+      badge.textContent = gradeText;
+      badge.className = "grade-badge " + gradeClass;
+
+      var resCard = document.getElementById('resultCard');
+      resCard.classList.add('visible');
+      resCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      document.getElementById('resultCard').classList.remove('visible');
+    }
+
+    // Initialize interactive blocks on load
+    selectMindNode(0, document.querySelector('#mindmapNodes .mm-node'));
+    setDemoStep(0, document.querySelector('#demoButtons .step-chip'));
+    renderGrid();
+    renderScript();
+    renderSeqTask();
+    renderQuiz();
+  </script>
+</body>
+</html>
